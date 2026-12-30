@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Fields shared by the lost and found forms. Used inside a form with th:object="${form}". -->
+<th:block th:fragment="item(dateLabel)">
+    <fieldset>
+        <legend>The item</legend>
+        <div class="two-columns">
+            <div class="field">
+                <label for="category">What is it?</label>
+                <select th:field="*{category}" required>
+                    <option value="">Choose one</option>
+                    <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label}"
+                            th:attr="data-police=${c.policeAdvised}">Bag</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Error</p>
+            </div>
+            <div class="field">
+                <label for="colour">Main colour</label>
+                <select th:field="*{colour}" required>
+                    <option value="">Choose one</option>
+                    <option th:each="c : ${colours}" th:value="${c.name()}" th:text="${c.label}">Blue</option>
+                </select>
+                <p class="error" th:if="${#fields.hasErrors('colour')}" th:errors="*{colour}">Error</p>
+            </div>
+        </div>
+        <div class="field">
+            <label for="description">Describe it in your own words</label>
+            <textarea th:field="*{description}" rows="4" maxlength="600" required
+                      aria-describedby="description-hint"></textarea>
+            <p class="hint" id="description-hint">Size, material, what is inside, any marks. Please do not type
+                Aadhaar, PAN or card numbers.</p>
+            <p class="error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+        </div>
+        <div class="two-columns">
+            <div class="field">
+                <label for="brand">Brand <span class="optional">optional</span></label>
+                <input type="text" th:field="*{brand}" maxlength="60">
+                <p class="error" th:if="${#fields.hasErrors('brand')}" th:errors="*{brand}">Error</p>
+            </div>
+            <div class="field">
+                <label for="nameOnItem">Name written on it <span class="optional">optional</span></label>
+                <input type="text" th:field="*{nameOnItem}" maxlength="80" autocomplete="off">
+                <p class="error" th:if="${#fields.hasErrors('nameOnItem')}" th:errors="*{nameOnItem}">Error</p>
+            </div>
+        </div>
+        <div class="field">
+            <label for="photo">Photo <span class="optional">optional</span></label>
+            <input type="file" id="photo" name="photo" accept="image/jpeg,image/png" aria-describedby="photo-hint">
+            <p class="hint" id="photo-hint">JPG or PNG, up to 12 MB. We make it smaller and remove hidden location
+                data. Cover any ID or card numbers first.</p>
+            <p class="error" id="photo-error" role="alert" th:text="${photoError}"></p>
+            <img id="photo-preview" class="photo-preview" alt="Preview of your photo" hidden>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>When and where</legend>
+        <div class="two-columns">
+            <div class="field">
+                <label for="itemDate" th:text="${dateLabel}">Date</label>
+                <input type="date" th:field="*{itemDate}" th:max="${today}" required>
+                <p class="error" th:if="${#fields.hasErrors('itemDate')}" th:errors="*{itemDate}">Error</p>
+            </div>
+            <div class="field">
+                <label for="areaName">Name of the area</label>
+                <input type="text" th:field="*{areaName}" maxlength="120" placeholder="Udupi bus stand" required>
+                <p class="error" th:if="${#fields.hasErrors('areaName')}" th:errors="*{areaName}">Error</p>
+            </div>
+        </div>
+        <div class="field">
+            <p class="label" id="map-label">Mark the place on the map</p>
+            <div class="map-buttons">
+                <button type="button" class="button small" id="use-location">Use my location</button>
+                <button type="button" class="button small" id="use-centre">Put pin at map centre</button>
+            </div>
+            <div id="map" role="application" aria-labelledby="map-label"></div>
+            <p class="hint" id="map-status" role="status">Tap the map to drop a pin. You can drag it to adjust.</p>
+            <input type="hidden" th:field="*{latitude}">
+            <input type="hidden" th:field="*{longitude}">
+            <p class="error" th:if="${#fields.hasErrors('latitude') or #fields.hasErrors('longitude')}">
+                Please mark a place in India on the map</p>
+        </div>
+    </fieldset>
+</th:block>
+</body>
+</html>

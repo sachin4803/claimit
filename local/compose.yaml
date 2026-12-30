@@ -1,0 +1,26 @@
+# MySQL for the app, and Mailpit to read the emails it sends. Nothing leaves your computer.
+# Start:  docker compose -f local/compose.yaml up -d
+# Stop:   docker compose -f local/compose.yaml down        (your data is kept)
+name: claimit
+
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${CLAIMIT_DB_ROOT_PASSWORD:?Copy local/.env.example to local/.env first}
+      MYSQL_DATABASE: claimit
+      MYSQL_USER: claimit
+      MYSQL_PASSWORD: ${CLAIMIT_DB_PASSWORD:?Copy local/.env.example to local/.env first}
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:1025:1025" # the app sends emails here
+      - "127.0.0.1:8025:8025" # read them at http://localhost:8025
+
+volumes:
+  mysql-data:

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Lost and found')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <section class="intro">
+        <h1>Lost something? Found something?</h1>
+        <p>Tell us what it is and where. Your report waits here for the other person's.</p>
+        <div class="choices">
+            <a class="choice lost" th:href="@{/lost/new}">
+                <strong>I lost something</strong>
+                <span>Describe it and mark where you think you lost it.</span>
+            </a>
+            <a class="choice found" th:href="@{/found/new}">
+                <strong>I found something</strong>
+                <span>Keep it, or leave it at a shop nearby and tell us where.</span>
+            </a>
+        </div>
+    </section>
+    <section>
+        <h2>What other people can see</h2>
+        <p>Only the kind of item, the area and the date. The photo, the description and the place where an item was
+            left stay hidden, so that nobody can make a false claim from them.</p>
+        <p><a th:href="@{/found-items}">See found items</a></p>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

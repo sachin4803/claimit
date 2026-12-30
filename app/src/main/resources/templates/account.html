@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1>Your account</h1>
+    <p class="notice" role="status" th:if="${param.saved != null}">Your number is saved.</p>
+    <p class="notice bad" role="alert" th:if="${param.badPhone != null}">Enter a 10-digit Indian mobile number, or leave it empty.</p>
+    <p class="notice bad" role="alert" th:if="${param.wrongPassword != null}">That password is not right. Nothing was deleted.</p>
+    <p><strong th:text="${account.name}">Name</strong><br><span th:text="${account.email}">email</span></p>
+
+    <form th:action="@{/account/phone}" method="post">
+        <div class="field">
+            <label for="phone">Mobile number <span class="optional">optional</span></label>
+            <input type="tel" id="phone" name="phone" th:value="${account.phone}" maxlength="10" inputmode="numeric"
+                   autocomplete="tel-national" aria-describedby="phone-hint">
+            <p class="hint" id="phone-hint">Shared with one person only after a claim is accepted and you both agree. If it is
+                empty, your email is shared instead.</p>
+        </div>
+        <button class="button" type="submit">Save number</button>
+    </form>
+    <p><a th:href="@{/forgot-password}">Change my password</a></p>
+
+    <details>
+        <summary>Delete my account</summary>
+        <p>This removes your name, email, number, photos and descriptions at once. Your open reports close and your
+            unfinished claims end. It cannot be undone.</p>
+        <form th:action="@{/account/delete}" method="post">
+            <div class="field">
+                <label for="password">Your password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="button danger" type="submit">Delete my account</button>
+        </form>
+    </details>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

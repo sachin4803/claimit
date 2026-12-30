@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claims')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <h1>Claims</h1>
+    <p class="empty" th:if="${claims.isEmpty()}">No claims yet.</p>
+    <ul class="found-list" th:unless="${claims.isEmpty()}">
+        <li th:each="c : ${claims}">
+            <div class="grow">
+                <strong th:text="${c.category()}">Bag or pouch</strong>
+                <span class="status" th:text="${c.onHold()} ? 'On hold' : ${c.status()}">Waiting</span><br>
+                <span th:text="(${c.owner()} ? 'You claimed this. Found near ' : 'You found this near ') + ${c.areaName()}">near</span>
+            </div>
+            <a class="button small" th:href="@{/claims/{id}(id=${c.id()})}" th:text="${c.canDecide()} ? 'Read the answers' : 'Open'">Open</a>
+        </li>
+    </ul>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

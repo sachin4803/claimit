@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ClaimIt'">ClaimIt</title>
+    <link rel="stylesheet" th:href="@{/vendor/leaflet/leaflet.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <div class="wrap header-row">
+        <a class="brand" th:href="@{/}">ClaimIt</a>
+        <nav aria-label="Main">
+            <a th:href="@{/found-items}">Found items</a>
+            <a th:if="${me != null}" th:href="@{/my-reports}">My reports</a>
+            <a th:if="${me != null}" th:href="@{/claims}">Claims</a>
+            <a th:if="${me != null}" th:href="@{/account}">Account</a>
+            <a th:if="${me == null}" th:href="@{/login}">Log in</a>
+            <a th:if="${me == null}" th:href="@{/register}">Sign up</a>
+            <form th:if="${me != null}" th:action="@{/logout}" method="post">
+                <button class="link-button" type="submit">Log out</button>
+            </form>
+        </nav>
+    </div>
+</header>
+<footer class="site-footer" th:fragment="footer">
+    <div class="wrap">
+        <p>Never pay anyone in advance or share a bank OTP to get an item back.</p>
+        <p>Lost a phone? You can block it on the Government of India's
+            <a href="https://www.sancharsaathi.gov.in" rel="noopener">Sanchar Saathi</a> portal.</p>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+item_id,split,category,colour,brand,name,description
+E1,adjust,Bag or pouch,Blue,,,"Fabric pouch, a pair of glasses and a key bunch inside, also a notebook"
+E2,adjust,Umbrella,Black,,,"Short foldable umbrella with wooden grip"
+E3,adjust,Keys,Red,,,"Key bunch tied with red cloth, makes a ringing sound"
+E4,test,Wallet or purse,Black,,,"Dark leather wallet, travel card and change inside"
+E5,test,Bottle or lunch box,Silver,Milton,,"Metal flask, bottom side is pressed in"
+E6,test,Bag or pouch,Black,,,"Office bag for a computer, handle repaired by hand"
+E7,test,Spectacles,Brown,,,"Power glasses, box is hard plastic"
+E8,test,Book or papers,Red,,Asha,"College lab record with a red cover"
+X1,decoy,Bag or pouch,Brown,,,"Fabric pouch with a pair of glasses inside"
+X2,decoy,Umbrella,Blue,,,"Long umbrella with a curved plastic handle"
+X3,decoy,Wallet or purse,Brown,,,"Leather wallet with coins"
+X4,decoy,Bottle or lunch box,Blue,,,"Plastic water bottle with a strap"

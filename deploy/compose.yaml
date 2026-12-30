@@ -1,0 +1,69 @@
+# Runs the whole website on one server, with HTTPS. See deploy/README.md.
+name: claimit-online
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      CLAIMIT_DOMAIN: ${CLAIMIT_DOMAIN:?Fill in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [app]
+
+  app:
+    build:
+      context: ..
+      dockerfile: app/Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: online
+      CLAIMIT_DB_URL: jdbc:mysql://mysql:3306/claimit
+      CLAIMIT_DB_PASSWORD: ${CLAIMIT_DB_PASSWORD:?Fill in deploy/.env}
+      CLAIMIT_BASE_URL: https://${CLAIMIT_DOMAIN}
+      CLAIMIT_MAIL_FROM: ${CLAIMIT_MAIL_FROM:?Fill in deploy/.env}
+      SPRING_MAIL_HOST: ${MAIL_HOST:?Fill in deploy/.env}
+      SPRING_MAIL_PORT: ${MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${MAIL_USERNAME:?Fill in deploy/.env}
+      SPRING_MAIL_PASSWORD: ${MAIL_PASSWORD:?Fill in deploy/.env}
+      CLAIMIT_AI_CHECK: ${CLAIMIT_AI_CHECK:-false}
+      CLAIMIT_AI_URL: http://ollama:11434
+      CLAIMIT_SAFE_PLACES: /places/safe-places.tsv
+    volumes:
+      - photos:/data/photos
+      - ../local:/places:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${CLAIMIT_DB_ROOT_PASSWORD:?Fill in deploy/.env}
+      MYSQL_DATABASE: claimit
+      MYSQL_USER: claimit
+      MYSQL_PASSWORD: ${CLAIMIT_DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uclaimit -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # The AI check. Start it with: docker compose --profile ai up -d
+  ollama:
+    image: ollama/ollama
+    profiles: [ai]
+    restart: unless-stopped
+    volumes:
+      - ollama-models:/root/.ollama
+
+volumes:
+  caddy-data:
+  photos:
+  mysql-data:
+  ollama-models:

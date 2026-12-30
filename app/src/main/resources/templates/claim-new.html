@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claim an item')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap form-page">
+    <h1>Tell the finder how you know it is yours</h1>
+    <p><strong th:text="${questions.category()}">Bag</strong>,
+        <span th:text="'found near ' + ${questions.areaName()}">found near</span> on
+        <span th:text="${#temporals.format(questions.dateFound(), 'd MMMM yyyy')}">date</span>.</p>
+    <form th:action="@{/lost/{id}/claim/{foundId}(id=${lostId},foundId=${foundId})}" th:object="${form}" method="post">
+        <fieldset>
+            <legend>The finder asks</legend>
+            <div class="field">
+                <label for="answer1" th:text="${questions.question1()}">Question</label>
+                <input type="text" th:field="*{answer1}" maxlength="200" autocomplete="off" required>
+                <p class="error" th:if="${#fields.hasErrors('answer1')}" th:errors="*{answer1}">Error</p>
+            </div>
+            <div class="field" th:if="${questions.question2() != null}">
+                <label for="answer2" th:text="${questions.question2()}">Question</label>
+                <input type="text" th:field="*{answer2}" maxlength="200" autocomplete="off" required>
+                <p class="error" th:if="${#fields.hasErrors('answer2')}" th:errors="*{answer2}">Error</p>
+            </div>
+        </fieldset>
+        <p>The finder will see your answers and your description of the lost item, but not your name or phone number.
+            You can claim an item only once.</p>
+        <button class="button primary" type="submit">Send my claim</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

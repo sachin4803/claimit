@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Get a new link')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1>Get a new confirmation link</h1>
+    <p class="notice bad" role="alert" th:if="${param.expired != null}">That link is no longer valid. You can get a new one here.</p>
+    <form th:action="@{/confirm-email/again}" method="post">
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" maxlength="190" autocomplete="username" required>
+        </div>
+        <button class="button primary" type="submit">Send the link</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

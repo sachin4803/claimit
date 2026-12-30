@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Report a found item')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap form-page">
+    <h1>What did you find?</h1>
+    <p>Thank you for helping. You can also fill this in for someone else, such as a shopkeeper.</p>
+    <form th:action="@{/found}" th:object="${form}" method="post" enctype="multipart/form-data" id="report-form">
+        <p class="notice bad" role="alert" th:if="${#fields.hasAnyErrors() or photoError != null}">Please check the parts
+            marked in red. If you added a photo, choose it again.</p>
+        <th:block th:replace="~{fragments/item-fields :: item('When did you find it?')}"></th:block>
+        <p class="notice" id="police-advice" role="status" hidden>Please hand cash, jewellery and passports to the nearest police
+            station, then tell us below which station has it.</p>
+        <fieldset>
+            <legend>Where is it now?</legend>
+            <div class="field">
+                <label class="check" th:each="way : ${returnWays}">
+                    <input type="radio" name="returnWay" th:value="${way.name()}" th:checked="${form.returnWay == way}" required>
+                    <span th:text="${way.label}">I left it at a shop</span>
+                </label>
+                <p class="error" th:if="${#fields.hasErrors('returnWay')}" th:errors="*{returnWay}">Error</p>
+            </div>
+            <div class="field" id="place-field">
+                <label for="placeNote">Where did you leave it?</label>
+                <input type="text" th:field="*{placeNote}" maxlength="200"
+                       placeholder="Tea stall beside the bus stand, open till 9 pm" aria-describedby="place-hint">
+                <p class="hint" id="place-hint">Only you can see this for now. Ask at the counter before leaving anything.</p>
+                <p class="error" th:if="${#fields.hasErrors('placeNote')}" th:errors="*{placeNote}">Error</p>
+                <div id="nearby" hidden>
+                    <p class="label">Places near your pin</p>
+                    <ul id="nearby-list" class="nearby"></ul>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>A question only the owner can answer</legend>
+            <p>This is how you will know the right person. Ask about something that is not easy to guess.</p>
+            <div class="field">
+                <label for="question1">Your question</label>
+                <input type="text" th:field="*{question1}" maxlength="150" placeholder="What is hanging from the zip?" required>
+                <p class="error" th:if="${#fields.hasErrors('question1')}" th:errors="*{question1}">Error</p>
+            </div>
+            <div class="field">
+                <label for="question2">One more <span class="optional">optional</span></label>
+                <input type="text" th:field="*{question2}" maxlength="150">
+                <p class="error" th:if="${#fields.hasErrors('question2')}" th:errors="*{question2}">Error</p>
+            </div>
+        </fieldset>
+        <button class="button primary" type="submit">Save found report</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/vendor/leaflet/leaflet.js}"></script>
+<script th:src="@{/js/report-form.js}"></script>
+</body>
+</html>

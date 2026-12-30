@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Possible matches')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <h1>Could one of these be yours?</h1>
+    <p>You see only the kind of item, the area and the date. To claim one, answer the finder's question.</p>
+    <p class="empty" th:if="${items.isEmpty()}">Nothing similar yet. New reports are compared with yours as they come in,
+        and you will hear from us.</p>
+    <ul class="found-list" th:unless="${items.isEmpty()}">
+        <li th:each="item : ${items}">
+            <div class="grow">
+                <strong th:text="${item.category()}">Bag or pouch</strong>
+                <span class="status" th:if="${item.likely()}">Looks similar</span><br>
+                <span th:text="'Found near ' + ${item.areaName()}">Found near</span>,
+                <span th:text="${#temporals.format(item.dateFound(), 'd MMMM yyyy')}">date</span>
+            </div>
+            <span class="meta" th:if="${item.alreadyClaimed()}">You have claimed this</span>
+            <a class="button small" th:unless="${item.alreadyClaimed()}"
+               th:href="@{/lost/{id}/claim/{foundId}(id=${lostId},foundId=${item.foundId()})}">This could be mine</a>
+        </li>
+    </ul>
+    <p><a th:href="@{/my-reports}">Back to my reports</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

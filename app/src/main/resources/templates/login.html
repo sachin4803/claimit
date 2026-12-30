@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1>Log in</h1>
+    <p class="notice" role="status" th:if="${param.registered != null}">Your account is ready. Please log in.</p>
+    <p class="notice" role="status" th:if="${param.confirmed != null}">Your email is confirmed. Please log in.</p>
+    <p class="notice" role="status" th:if="${param.passwordChanged != null}">Your new password is saved. Please log in.</p>
+    <p class="notice" role="status" th:if="${param.deleted != null}">Your account and your details are deleted.</p>
+    <p class="notice" role="status" th:if="${param.checkEmail != null}">Please check your email. If the address has an account,
+        a link is on its way.</p>
+    <p class="notice" role="status" th:if="${param.ended != null}">You have been logged out. Please log in again.</p>
+    <p class="notice bad" role="alert" th:if="${param.wait != null}">Too many tries. Please wait 15 minutes and try again.</p>
+    <p class="notice bad" role="alert" th:if="${param.error != null}">We could not log you in. The email or password may be
+        wrong, the email may not be confirmed yet, or the account may be paused.</p>
+    <form th:action="@{/login}" method="post">
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="username" required>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button class="button primary" type="submit">Log in</button>
+    </form>
+    <p><a th:href="@{/forgot-password}">Forgot your password?</a><br>
+        <a th:href="@{/confirm-email/again}">Get a new confirmation link</a></p>
+    <p>New here? <a th:href="@{/register}">Create an account</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

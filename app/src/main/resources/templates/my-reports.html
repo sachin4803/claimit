@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My reports')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <h1 th:text="'Hello, ' + ${me.name}">Hello</h1>
+    <p class="notice" role="status" th:if="${param.saved != null}">Your report is saved and is being compared with the others.</p>
+    <p class="notice" role="status" th:if="${param.kept != null}">The report stays open.</p>
+    <p class="notice" role="status" th:if="${param.moved != null}">The new place is saved.</p>
+    <p class="notice bad" role="alert" th:if="${param.badPlace != null}">Please write the place in under 200 characters, without ID or card numbers.</p>
+    <p class="notice" role="status" th:if="${param.closed != null}">The report is closed.</p>
+    <p class="actions">
+        <a class="button" th:href="@{/lost/new}">Report a lost item</a>
+        <a class="button" th:href="@{/found/new}">Report a found item</a>
+    </p>
+
+    <h2>Things you lost</h2>
+    <p class="empty" th:if="${lostReports.isEmpty()}">No lost items reported.</p>
+    <article class="report" th:each="r : ${lostReports}">
+        <img th:if="${r.photo != null}" th:src="@{/lost/{id}/photo(id=${r.id})}" alt="Your photo of the item" loading="lazy">
+        <div>
+            <h3 th:text="${r.category.label}">Bag</h3>
+            <p class="meta">
+                <span th:text="'Lost near ' + ${r.areaName}">Lost near</span>,
+                <span th:text="${#temporals.format(r.dateLost, 'd MMMM yyyy')}">date</span>
+                <span class="status" th:text="${r.status.label}">Open</span>
+            </p>
+            <p th:text="${r.description}">Description</p>
+            <p class="meta" th:text="'Colour: ' + ${r.colour.label} + (${r.brand != null} ? '. Brand: ' + ${r.brand} : '') + '. Looking within ' + ${r.searchDistanceKm} + ' km'">Details</p>
+            <p class="notice" th:if="${r.open and r.askedOn != null}">Should we keep looking? Without an answer this report closes in a week.</p>
+            <div class="actions">
+                <a class="button small" th:if="${r.open}" th:href="@{/lost/{id}/matches(id=${r.id})}">See possible matches</a>
+                <form th:if="${r.open and r.askedOn != null}" th:action="@{/lost/{id}/keep-open(id=${r.id})}" method="post">
+                    <button class="button small" type="submit">Keep looking</button>
+                </form>
+                <form th:if="${r.open}" th:action="@{/lost/{id}/close(id=${r.id})}" method="post">
+                    <button class="button small" type="submit">Close this report</button>
+                </form>
+                <form th:if="${r.status.name() == 'CLOSED' and !r.detailsRemoved}" th:action="@{/lost/{id}/keep-open(id=${r.id})}" method="post">
+                    <button class="button small" type="submit">Open again</button>
+                </form>
+            </div>
+        </div>
+    </article>
+
+    <h2>Things you found</h2>
+    <p class="empty" th:if="${foundReports.isEmpty()}">No found items reported.</p>
+    <article class="report" th:each="r : ${foundReports}">
+        <img th:if="${r.photo != null}" th:src="@{/found/{id}/photo(id=${r.id})}" alt="Your photo of the item" loading="lazy">
+        <div>
+            <h3 th:text="${r.category.label}">Bag</h3>
+            <p class="meta">
+                <span th:text="'Found near ' + ${r.areaName}">Found near</span>,
+                <span th:text="${#temporals.format(r.dateFound, 'd MMMM yyyy')}">date</span>
+                <span class="status" th:text="${r.status.label}">Open</span>
+            </p>
+            <p th:text="${r.description}">Description</p>
+            <p class="meta" th:text="${r.returnWay.label}">Return way</p>
+            <p class="meta" th:if="${r.placeNote != null}" th:text="'Left at: ' + ${r.placeNote}">Place</p>
+            <p class="notice" th:if="${r.open and r.askedOn != null}">Nobody has claimed this yet. If you can, please hand it to the nearest police station.</p>
+            <div class="actions">
+                <form th:if="${r.open and r.askedOn != null}" th:action="@{/found/{id}/keep-open(id=${r.id})}" method="post">
+                    <button class="button small" type="submit">The item is still there</button>
+                </form>
+                <form th:if="${r.open}" th:action="@{/found/{id}/close(id=${r.id})}" method="post">
+                    <button class="button small" type="submit">Close this report</button>
+                </form>
+                <form th:if="${r.status.name() == 'CLOSED' and !r.detailsRemoved}" th:action="@{/found/{id}/keep-open(id=${r.id})}" method="post">
+                    <button class="button small" type="submit">Open again</button>
+                </form>
+            </div>
+            <details th:if="${r.status.name() == 'OPEN' or r.status.name() == 'CLAIMED'}">
+                <summary>It is somewhere else now</summary>
+                <form th:action="@{/found/{id}/move(id=${r.id})}" method="post">
+                    <div class="field">
+                        <label th:for="'place-' + ${r.id}">Where is it?</label>
+                        <input type="text" th:id="'place-' + ${r.id}" name="place" maxlength="200" required>
+                    </div>
+                    <button class="button small" type="submit">Save the new place</button>
+                </form>
+            </details>
+        </div>
+    </article>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

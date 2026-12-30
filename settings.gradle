@@ -1,0 +1,17 @@
+// Libraries and plugins both come from Maven Central, so only one website has to be reachable.
+// The Gradle plugin portal is tried only if something is missing there.
+pluginManagement {
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'claimit'
+include 'app'

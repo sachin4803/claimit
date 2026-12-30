@@ -1,0 +1,7 @@
+# Send only what the image needs.
+*
+!gradlew
+!gradle
+!settings.gradle
+!app
+app/build

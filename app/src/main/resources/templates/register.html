@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1>Create an account</h1>
+    <form th:action="@{/register}" th:object="${form}" method="post">
+        <div class="field">
+            <label for="name">Your name</label>
+            <input type="text" th:field="*{name}" maxlength="80" autocomplete="name" required>
+            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</p>
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" th:field="*{email}" maxlength="190" autocomplete="username" required>
+            <p class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+        </div>
+        <div class="field">
+            <label for="phone">Mobile number <span class="optional">optional</span></label>
+            <input type="tel" th:field="*{phone}" maxlength="10" inputmode="numeric" autocomplete="tel-national"
+                   aria-describedby="phone-hint">
+            <p class="hint" id="phone-hint">10 digits. It is never shown on the website.</p>
+            <p class="error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Error</p>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <input type="password" th:field="*{password}" minlength="8" maxlength="64" autocomplete="new-password"
+                   aria-describedby="password-hint" required>
+            <p class="hint" id="password-hint">At least 8 characters.</p>
+            <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
+        </div>
+        <div class="field">
+            <label class="check"><input type="checkbox" th:field="*{consent}" required>
+                <span>I agree that ClaimIt may store my contact details and reports to help return lost items.</span></label>
+            <p class="error" th:if="${#fields.hasErrors('consent')}" th:errors="*{consent}">Error</p>
+        </div>
+        <button class="button primary" type="submit">Create account</button>
+    </form>
+    <p>Already have an account? <a th:href="@{/login}">Log in</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

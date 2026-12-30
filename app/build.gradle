@@ -1,0 +1,56 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+}
+
+group = 'com.claimit'
+version = '0.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+dependencies {
+    // Chooses matching versions for everything below that has no version of its own.
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    // Retrieve step: a small model that runs inside this application.
+    implementation 'dev.langchain4j:langchain4j-embeddings-all-minilm-l6-v2:1.25.1-beta35'
+    // Check step: talks to a language model on this computer through Ollama.
+    implementation 'dev.langchain4j:langchain4j-ollama:1.25.1'
+
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    // Used by the "demo" profile and by the tests, so neither needs MySQL.
+    runtimeOnly 'com.h2database:h2'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('bootRun') {
+    // Start in the repo folder, so that ./data, ./local and ./evaluation are found.
+    workingDir = rootDir
+}
+
+tasks.named('bootJar') {
+    archiveFileName = 'claimit.jar'
+}
+
+// Only the runnable file above is needed.
+tasks.named('jar') {
+    enabled = false
+}

@@ -1,0 +1,13 @@
+build/
+.gradle/
+_to_delete/
+data/
+!evaluation/data/
+evaluation/results/
+local/.env
+deploy/.env
+local/safe-places.tsv
+.idea/
+*.iml
+.DS_Store
+~$*

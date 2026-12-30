@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Found items')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap">
+    <h1>Found items</h1>
+    <p>Details are hidden on purpose. If one of these could be yours,
+        <a th:href="@{/lost/new}">report what you lost</a>.</p>
+    <p class="empty" th:if="${items.content.isEmpty()}">Nothing to show here yet.</p>
+    <ul class="found-list" th:unless="${items.content.isEmpty()}">
+        <li th:each="item : ${items.content}">
+            <strong th:text="${item.category().label}">Bag or pouch</strong>
+            <span th:text="'near ' + ${item.areaName()}">near Udupi bus stand</span>
+            <time th:datetime="${item.dateFound()}" th:text="${#temporals.format(item.dateFound(), 'd MMMM yyyy')}">12 January 2027</time>
+        </li>
+    </ul>
+    <nav class="pages" aria-label="Pages" th:if="${items.hasPrevious() or items.hasNext()}">
+        <a th:if="${items.hasPrevious()}" th:href="@{/found-items(page=${page - 1})}">Newer</a>
+        <a th:if="${items.hasNext()}" th:href="@{/found-items(page=${page + 1})}">Older</a>
+    </nav>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

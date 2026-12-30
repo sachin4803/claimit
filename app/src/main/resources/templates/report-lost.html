@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Report a lost item')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap form-page">
+    <h1>What did you lose?</h1>
+    <form th:action="@{/lost}" th:object="${form}" method="post" enctype="multipart/form-data" id="report-form">
+        <p class="notice bad" role="alert" th:if="${#fields.hasAnyErrors() or photoError != null}">Please check the parts
+            marked in red. If you added a photo, choose it again.</p>
+        <th:block th:replace="~{fragments/item-fields :: item('When did you lose it?')}"></th:block>
+        <div class="field">
+            <label for="searchDistanceKm">How far around the pin should we look?</label>
+            <select th:field="*{searchDistanceKm}">
+                <option value="1">1 km, I know the place</option>
+                <option value="5">5 km</option>
+                <option value="20">20 km, I was travelling</option>
+                <option value="100">100 km, a long journey</option>
+            </select>
+            <p class="error" th:if="${#fields.hasErrors('searchDistanceKm')}" th:errors="*{searchDistanceKm}">Error</p>
+        </div>
+        <button class="button primary" type="submit">Save lost report</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script th:src="@{/vendor/leaflet/leaflet.js}"></script>
+<script th:src="@{/js/report-form.js}"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Confirm your email')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap narrow">
+    <h1>Confirm your email</h1>
+    <p>Press the button to finish creating your account.</p>
+    <form th:action="@{/confirm-email}" method="post">
+        <input type="hidden" name="secret" th:value="${secret}">
+        <button class="button primary" type="submit">Confirm my email</button>
+    </form>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

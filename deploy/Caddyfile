@@ -1,0 +1,7 @@
+# Caddy gets the HTTPS certificate by itself.
+{$CLAIMIT_DOMAIN} {
+	request_body {
+		max_size 14MB
+	}
+	reverse_proxy app:8080
+}

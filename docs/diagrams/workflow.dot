@@ -1,0 +1,16 @@
+digraph{graph[rankdir=TB,nodesep=0.22,ranksep=0.22,fontname="Liberation Serif"];
+node[shape=box,style="rounded",fontname="Liberation Serif",fontsize=13,margin="0.14,0.07",width=2.2];edge[fontname="Liberation Serif",fontsize=12,arrowsize=0.7];
+L[label="Owner reports a lost item"];F[label="Finder reports a found item"];
+A[label="Keep only reports that fit\nby place and date",width=3.1];
+B[label="Retrieve: pick the five closest by meaning",width=3.1];
+C[label="Check: AI compares them and gives a reason",width=3.1];
+D[shape=diamond,style="",label="Likely\nmatch?",width=1.4,margin="0.02,0.02"];
+W[label="Report stays open and is\nchecked against new reports"];
+E[label="Owner is told only the category,\narea and date",width=3.1];
+G[label="Owner claims it and answers\nthe finder's questions",width=3.1];
+H[shape=diamond,style="",label="Finder\naccepts?",width=1.4,margin="0.02,0.02"];
+I[label="Owner sees the photo and confirms",width=3.1];
+M[label="Meet in person",width=1.6];S[label="Collect from\na safe place",width=1.6];P[label="Post or courier",width=1.6];
+R[label="Both mark the item as returned",width=3.1];
+{rank=same;L;F}{rank=same;D;W}{rank=same;S->M->P[style=invis]}
+L->A;F->A;A->B->C->D;D->W[label="  No  "];D->E[label="  Yes"];E->G->H;H->W[label="  No"];H->I[label="  Yes"];I->S;I->M;I->P;S->R;M->R;P->R;}

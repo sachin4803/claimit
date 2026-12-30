@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="wrap form-page">
+    <h1 th:text="${claim.category()} + ' near ' + ${claim.areaName()}">Bag near Udupi bus stand</h1>
+    <p class="meta"><span th:text="'Found on ' + ${#temporals.format(claim.dateFound(), 'd MMMM yyyy')}">Found on</span>
+        <span class="status" th:text="${claim.onHold()} ? 'On hold' : ${claim.status()}">Waiting</span></p>
+
+    <div class="notice bad" th:if="${claim.onHold()}">
+        <p th:text="${claim.heldByMe()} ? 'You reported a problem, so this claim is on hold.' : 'The other person reported a problem, so this claim is on hold.'">On hold</p>
+        <p>If something serious has happened, please contact the police.</p>
+        <form th:if="${claim.heldByMe()}" th:action="@{/claims/{id}/resume(id=${claim.id()})}" method="post">
+            <button class="button small" type="submit">It is sorted out, continue</button>
+        </form>
+    </div>
+
+    <section class="panel" th:if="${claim.placeToCollect() != null}">
+        <h2>Where to collect it</h2>
+        <p class="big" th:text="${claim.placeToCollect()}">Tea stall</p>
+        <p>Show the photo below, or this page, at the counter. The person there does not need an account.</p>
+    </section>
+
+    <section class="panel" th:if="${claim.contact() != null}">
+        <h2 th:text="${claim.owner()} ? 'Contact the finder' : 'Contact the owner'">Contact</h2>
+        <p class="big"><span th:text="${claim.contactName()}">Name</span>: <span th:text="${claim.contact()}">number</span></p>
+        <p th:if="${claim.returnWay() == 'MEET'}">Agree on a time and meet in a public place in the daytime. If it is a phone, the owner
+            should unlock it before it is handed over.</p>
+        <p th:if="${claim.returnWay() == 'POST'}">The owner pays the courier directly and can send a prepaid label if the courier offers
+            one. Never pay each other in advance.</p>
+    </section>
+
+    <section class="panel" th:if="${claim.owner() and claim.photoVisible()}">
+        <h2>The item</h2>
+        <img class="item-photo" th:src="@{/claims/{id}/photo(id=${claim.id()})}" alt="Photo of the found item">
+    </section>
+
+    <section class="panel" th:if="${claim.canConfirm()}">
+        <h2>Is it yours?</h2>
+        <p th:unless="${claim.photoVisible()}">The finder did not add a photo, so please check the item when you see it.</p>
+        <p th:if="${claim.decisionSharesContact()}">If you say yes, you and the finder will see each other's name and phone number
+            (or email, if there is no number).</p>
+        <p th:unless="${claim.decisionSharesContact()}">If you say yes, you will see where the finder left it.</p>
+        <form th:action="@{/claims/{id}/confirm(id=${claim.id()})}" method="post">
+            <button class="button primary" type="submit">Yes, it is mine</button>
+        </form>
+    </section>
+
+    <form th:if="${claim.canSayNotMine()}" th:action="@{/claims/{id}/not-mine(id=${claim.id()})}" method="post">
+        <p><button class="button small" type="submit">No, it is not mine</button></p>
+    </form>
+
+    <section class="panel">
+        <h2 th:text="${claim.owner()} ? 'Your answers' : 'What the person says'">Answers</h2>
+        <dl>
+            <dt th:text="${claim.question1()}">Question</dt>
+            <dd th:text="${claim.answer1()}">Answer</dd>
+            <dt th:if="${claim.question2() != null}" th:text="${claim.question2()}">Question</dt>
+            <dd th:if="${claim.question2() != null}" th:text="${claim.answer2()}">Answer</dd>
+            <dt th:if="${claim.lostDescription() != null}">Their description of what they lost</dt>
+            <dd th:if="${claim.lostDescription() != null}" th:text="${claim.lostDescription()} + '. Colour: ' + ${claim.lostColour()} + (${claim.lostBrand() != null} ? '. Brand: ' + ${claim.lostBrand()} : '')">Description</dd>
+        </dl>
+        <p class="hint" th:if="${claim.aiReason() != null and !claim.aiReason().isEmpty()}">
+            Computer's hint, which can be wrong: <span th:text="${claim.aiReason()}">reason</span></p>
+    </section>
+
+    <section class="panel" th:if="${claim.canDecide()}">
+        <h2>Do the answers fit the item?</h2>
+        <p th:if="${claim.decisionSharesContact()}">If you accept and the owner confirms, you will see each other's name and phone number
+            (or email, if there is no number).</p>
+        <p th:unless="${claim.decisionSharesContact()}">If you accept and the owner confirms, they will see where you left it.</p>
+        <p>Not sure? Decline, or leave the item with the police.</p>
+        <div class="actions">
+            <form th:action="@{/claims/{id}/accept(id=${claim.id()})}" method="post">
+                <button class="button primary" type="submit">Accept</button>
+            </form>
+            <form th:action="@{/claims/{id}/decline(id=${claim.id()})}" method="post">
+                <button class="button" type="submit">Decline</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel" th:if="${claim.canMarkReturned() or claim.waitingForOtherToMark()}">
+        <h2>Is the item back?</h2>
+        <form th:if="${claim.canMarkReturned()}" th:action="@{/claims/{id}/returned(id=${claim.id()})}" method="post">
+            <button class="button primary" type="submit">Yes, it is back with its owner</button>
+        </form>
+        <p th:if="${claim.waitingForOtherToMark()}">Thank you. The case closes when the other person says the same.</p>
+    </section>
+
+    <details th:if="${claim.canReportProblem()}">
+        <summary>Report a problem</summary>
+        <form th:action="@{/claims/{id}/problem(id=${claim.id()})}" method="post">
+            <div class="field">
+                <label for="reason">What is wrong?</label>
+                <textarea id="reason" name="reason" rows="3" maxlength="300" required></textarea>
+                <p class="hint">The claim goes on hold at once. For threats, theft or demands for money, contact the police.</p>
+            </div>
+            <button class="button small" type="submit">Put this claim on hold</button>
+        </form>
+    </details>
+    <p><a th:href="@{/claims}">All claims</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
